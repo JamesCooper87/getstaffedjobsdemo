@@ -18,6 +18,7 @@
 
   let allJobs = [];
   let filtered = [];
+  let heroImages = {}; // employer name -> image path, curated separately from the feed
   let locationLookup = [];   // [{ display, needle }] sorted longest-first
   let categoryLookup = [];   // [{ category, needle }] sorted longest-first
 
@@ -81,13 +82,19 @@
   }
 
   // ---------------- Data loading ----------------
-  fetch('data/jobs.json', { cache: 'no-store' })
-    .then((res) => {
-      if (!res.ok) throw new Error('Network response was not ok');
-      return res.json();
-    })
-    .then((data) => {
+  const jobsFetch = fetch('data/jobs.json', { cache: 'no-store' }).then((res) => {
+    if (!res.ok) throw new Error('Network response was not ok');
+    return res.json();
+  });
+
+  const heroFetch = fetch('data/hero-images.json', { cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : {}))
+    .catch(() => ({}));
+
+  Promise.all([jobsFetch, heroFetch])
+    .then(([data, heroMap]) => {
       allJobs = data.jobs || [];
+      heroImages = heroMap || {};
       buildLookups(allJobs);
       buildPromptChips(allJobs);
       els.loadingState.hidden = true;
@@ -381,45 +388,71 @@
 
     els.detailContent.innerHTML = '';
 
-    const head = document.createElement('div');
-    head.className = 'detail-head';
+    // --- Full-bleed hero: background image (or brand-gradient fallback) with
+    // the key facts overlaid, so candidates get the gist before scrolling.
+    const hero = document.createElement('div');
+    hero.className = 'detail-hero';
+    const heroImg = heroImages[job.employer];
+    if (heroImg) {
+      hero.style.backgroundImage = `url('${heroImg}')`;
+    }
+
+    const back = document.createElement('a');
+    back.href = '#/';
+    back.className = 'detail-hero__back';
+    back.innerHTML = '&larr; Back to all jobs';
+    hero.appendChild(back);
+
+    const content = document.createElement('div');
+    content.className = 'detail-hero__content';
 
     if (job.category) {
       const kicker = document.createElement('span');
-      kicker.className = 'tag tag--category detail-head__kicker';
+      kicker.className = 'detail-hero__kicker';
       kicker.textContent = job.category;
-      head.appendChild(kicker);
+      content.appendChild(kicker);
     }
 
     const h1 = document.createElement('h1');
-    h1.className = 'detail-head__title';
+    h1.className = 'detail-hero__title';
     h1.textContent = job.title;
-    head.appendChild(h1);
+    content.appendChild(h1);
 
     const employer = document.createElement('p');
-    employer.className = 'detail-head__employer';
+    employer.className = 'detail-hero__meta';
     employer.textContent = [job.employer, [job.city, job.county].filter(Boolean).join(', ')]
       .filter(Boolean).join(' · ');
-    head.appendChild(employer);
+    content.appendChild(employer);
 
-    els.detailContent.appendChild(head);
+    const factsRow = document.createElement('div');
+    factsRow.className = 'detail-hero__facts';
+    if (job.salary) factsRow.appendChild(makeHeroFact('💷', job.salary));
+    factsRow.appendChild(makeHeroFact('🕐', [job.jobType, job.tenure].filter(Boolean).join(' · ')));
+    factsRow.appendChild(makeHeroFact('📅', job.expiryDate ? `Closes ${formatDate(job.expiryDate)}` : 'Ongoing'));
+    content.appendChild(factsRow);
 
-    const facts = document.createElement('dl');
-    facts.className = 'detail-facts';
-    appendFact(facts, 'Salary', job.salary);
-    appendFact(facts, 'Job type', [job.jobType, job.tenure].filter(Boolean).join(' · '));
-    appendFact(facts, 'Category', job.category);
-    appendFact(facts, 'Closing date', job.expiryDate ? formatDate(job.expiryDate) : 'Ongoing');
-    els.detailContent.appendChild(facts);
+    hero.appendChild(content);
+    els.detailContent.appendChild(hero);
+
+    // --- Body: apply / description / apply again, in the normal readable width.
+    const body = document.createElement('div');
+    body.className = 'wrap detail-body-wrap';
 
     const applyTop = document.createElement('div');
     applyTop.className = 'detail-apply';
     applyTop.appendChild(makeApplyButton(job));
-    els.detailContent.appendChild(applyTop);
+    body.appendChild(applyTop);
 
-    const body = document.createElement('div');
-    body.className = 'detail-body';
-    body.innerHTML = job.descriptionHtml || '<p>Full details are available on application.</p>';
+    const desc = document.createElement('div');
+    desc.className = 'detail-body';
+    desc.innerHTML = job.descriptionHtml || '<p>Full details are available on application.</p>';
+    body.appendChild(desc);
+
+    const applyBottom = document.createElement('div');
+    applyBottom.className = 'detail-apply detail-apply--bottom';
+    applyBottom.appendChild(makeApplyButton(job));
+    body.appendChild(applyBottom);
+
     els.detailContent.appendChild(body);
 
     const stickyBar = document.createElement('div');
@@ -428,14 +461,11 @@
     els.detailContent.appendChild(stickyBar);
   }
 
-  function appendFact(dl, label, value) {
-    if (!value) return;
-    const dt = document.createElement('dt');
-    dt.textContent = label;
-    const dd = document.createElement('dd');
-    dd.textContent = value;
-    dl.appendChild(dt);
-    dl.appendChild(dd);
+  function makeHeroFact(icon, text) {
+    const span = document.createElement('span');
+    span.className = 'hero-fact';
+    span.textContent = `${icon} ${text}`;
+    return span;
   }
 
   function makeApplyButton(job, block) {
