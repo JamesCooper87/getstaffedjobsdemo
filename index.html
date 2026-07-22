@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Get Staffed Jobs | Find your next role</title>
+<meta name="description" content="Browse live job vacancies from employers across the UK, posted through Get Staffed. Search in your own words, and apply in a few clicks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="wordmark" href="#/" aria-label="Get Staffed home">
+      <img src="assets/logo.png" alt="Get Staffed" class="wordmark__logo">
+    </a>
+    <span class="site-header__tag">Jobs</span>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ===================== LIST VIEW ===================== -->
+  <section id="list-view" class="view">
+
+    <div class="hero">
+      <div class="hero__blobs" aria-hidden="true">
+        <span class="blob blob--purple"></span>
+        <span class="blob blob--turquoise"></span>
+        <span class="blob blob--mint"></span>
+      </div>
+      <div class="wrap hero__inner">
+        <h1 class="hero__title">Tell us what you’re<br>looking for</h1>
+        <p class="hero__subtitle">Search in your own words — role, industry, location, whatever comes to mind. We’ll do the sorting.</p>
+
+        <div class="search">
+          <label class="visually-hidden" for="keyword-input">Search jobs, in your own words</label>
+          <svg class="search__icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="6" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M13.3 13.3 18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <input id="keyword-input" type="search" placeholder="e.g. “part-time marketing job in Bristol”" autocomplete="off">
+        </div>
+
+        <div id="prompt-chips" class="prompt-chips"></div>
+
+        <div id="parsed-chips" class="parsed-chips" hidden></div>
+      </div>
+    </div>
+
+    <div class="wrap results">
+      <div class="results__bar">
+        <p id="results-count" class="results__count" aria-live="polite"></p>
+      </div>
+
+      <div id="job-list" class="job-grid" aria-live="polite"></div>
+
+      <p id="empty-state" class="empty-state" hidden>
+        <span class="empty-state__title">Nothing quite matches that.</span>
+        <span class="empty-state__body">Try dropping a word or two, or clear the chips above.</span>
+        <button id="empty-clear" class="btn btn--primary btn--small" type="button">Show all roles</button>
+      </p>
+
+      <p id="loading-state" class="loading-state">Loading the latest vacancies…</p>
+    </div>
+  </section>
+
+  <!-- ===================== DETAIL VIEW ===================== -->
+  <section id="detail-view" class="view" hidden>
+    <div class="wrap detail">
+      <a href="#/" class="back-link">&larr; Back to all jobs</a>
+
+      <article id="detail-content"></article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p>&copy; <span id="year"></span> Get Staffed. All applications are handled by each employer's own recruitment system.</p>
+  </div>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
